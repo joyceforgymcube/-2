@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>練一下 · 健身房管理系統</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f0f;
+  --surface: #1a1a1a;
+  --surface2: #222;
+  --surface3: #2a2a2a;
+  --border: #333;
+  --border2: #444;
+  --text: #f0f0f0;
+  --text2: #aaa;
+  --text3: #666;
+  --accent: #d4ff00;
+  --accent2: #b8e000;
+  --red: #ff4d4d;
+  --orange: #ff9a3c;
+  --green: #3ddc84;
+  --blue: #4da6ff;
+  --teal: #00c9b1;
+  --radius: 10px;
+  --sidebar: 220px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; font-size: 14px; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar); min-width: var(--sidebar);
+  background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 10;
+  overflow-y: auto;
+}
+.logo { padding: 20px 18px 16px; border-bottom: 1px solid var(--border); }
+.logo-main { font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
+.logo-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.nav-section { padding: 12px 0 4px; }
+.nav-label { font-size: 10px; color: var(--text3); padding: 0 16px 6px; letter-spacing: 1px; text-transform: uppercase; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 16px; font-size: 13px; cursor: pointer;
+  color: var(--text2); transition: all 0.15s; border-left: 2px solid transparent;
+}
+.nav-item:hover { color: var(--text); background: var(--surface2); }
+.nav-item.active { color: var(--accent); background: rgba(212,255,0,0.06); border-left-color: var(--accent); font-weight: 500; }
+.nav-icon { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
+
+/* MAIN */
+.main { margin-left: var(--sidebar); flex: 1; min-height: 100vh; }
+.page { display: none; padding: 24px; }
+.page.active { display: block; }
+.page-header { margin-bottom: 20px; }
+.page-title { font-size: 20px; font-weight: 700; color: var(--text); }
+.page-sub { font-size: 13px; color: var(--text3); margin-top: 3px; }
+
+/* CARDS */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.card-title { font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 12px; letter-spacing: 0.5px; }
+
+/* STATS */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.stat { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.stat-val { font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-label { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.stat-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* TABS */
+.tab-bar { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
+.tab { padding: 8px 18px; font-size: 13px; cursor: pointer; color: var(--text3); border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s; }
+.tab:hover { color: var(--text2); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+
+/* BADGE */
+.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+.badge-green { background: rgba(61,220,132,0.12); color: var(--green); }
+.badge-red { background: rgba(255,77,77,0.12); color: var(--red); }
+.badge-orange { background: rgba(255,154,60,0.12); color: var(--orange); }
+.badge-blue { background: rgba(77,166,255,0.12); color: var(--blue); }
+.badge-teal { background: rgba(0,201,177,0.12); color: var(--teal); }
+.badge-accent { background: rgba(212,255,0,0.12); color: var(--accent); }
+
+/* TABLE */
+.tbl-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
+th { background: var(--surface2); color: var(--text3); font-weight: 500; padding: 10px 14px; text-align: left; font-size: 11px; letter-spacing: 0.5px; white-space: nowrap; border-bottom: 1px solid var(--border); }
+td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* BUTTONS */
+.btn { height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--border2); background: var(--surface2); color: var(--text); font-size: 13px; cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap; }
+.btn:hover { background: var(--surface3); border-color: var(--text3); }
+.btn-accent { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+.btn-accent:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn-danger { background: rgba(255,77,77,0.1); color: var(--red); border-color: rgba(255,77,77,0.3); }
+.btn-danger:hover { background: rgba(255,77,77,0.2); }
+
+/* INPUT / SELECT */
+input[type=text], input[type=date], input[type=number], select, textarea {
+  height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text); font-size: 13px; font-family: inherit;
+  outline: none; transition: border-color 0.15s;
+}
+input[type=text]:focus, input[type=date]:focus, input[type=number]:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+}
+textarea { height: auto; padding: 8px 12px; resize: vertical; }
+select option { background: var(--surface2); }
+input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+/* TOOLBAR */
+.toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+
+/* SOP */
+.sop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sop-card {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; cursor: pointer; transition: all 0.15s;
+}
+.sop-card:hover { border-color: var(--accent); background: rgba(212,255,0,0.03); }
+.sop-card h3 { font-size: 14px; font-weight: 600; color: var(--text); margin: 8px 0 6px; }
+.sop-card p { font-size: 12px; color: var(--text3); line-height: 1.6; }
+.sop-arrow { font-size: 11px; color: var(--accent); margin-top: 8px; }
+
+.sop-detail { display: none; }
+.sop-detail.show { display: block; }
+.sop-list.hide { display: none; }
+
+.step-list { list-style: none; }
+.step-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.step-item:last-child { border-bottom: none; }
+.step-num { min-width: 28px; height: 28px; border-radius: 50%; background: rgba(212,255,0,0.1); color: var(--accent); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.step-body { flex: 1; }
+.step-text { font-size: 13px; color: var(--text); line-height: 1.6; white-space: pre-wrap; }
+.step-note { font-size: 11px; color: var(--orange); margin-top: 4px; background: rgba(255,154,60,0.07); padding: 4px 8px; border-radius: 4px; border-left: 2px solid var(--orange); }
+
+/* TODO */
+.todo-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; transition: all 0.15s; }
+.todo-item:hover { border-color: var(--border2); }
+.todo-item.done { opacity: 0.45; }
+.todo-item.done .todo-title { text-decoration: line-through; color: var(--text3); }
+.todo-content { flex: 1; }
+.todo-title { font-size: 13px; color: var(--text); font-weight: 500; line-height: 1.5; }
+.todo-meta { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.todo-del { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 16px; padding: 0 2px; line-height: 1; }
+.todo-del:hover { color: var(--red); }
+.filter-bar { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.filter-chip { padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1px solid var(--border); color: var(--text2); background: transparent; transition: all 0.15s; }
+.filter-chip:hover { border-color: var(--border2); color: var(--text); }
+.filter-chip.active { background: rgba(212,255,0,0.1); border-color: var(--accent); color: var(--accent); }
+
+/* EXPENSE */
+.month-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.month-stat { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.month-stat-label { font-size: 11px; color: var(--text3); }
+.month-stat-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+
+/* COACHING */
+.coach-row { display: flex; gap: 12px; margin-bottom: 14px; }
+.coach-card { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; text-align: center; }
+.coach-name { font-size: 14px; font-weight: 600; color: var(--text); }
+.coach-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.coach-stat { font-size: 11px; color: var(--text3); }
+.coach-stat span { color: var(--accent); font-weight: 600; font-size: 15px; display: block; }
+
+/* BACK */
+.back-link { font-size: 13px; color: var(--accent); cursor: pointer; margin-bottom: 14px; display: inline-flex; align-items: center; gap: 4px; background: none; border: none; padding: 0; font-family: inherit; }
+.back-link:hover { text-decoration: underline; }
+
+/* SCROLL */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; width: 500px; max-width: 95vw; max-height: 80vh; overflow-y: auto; }
+.modal-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+.form-row { margin-bottom: 12px; }
+.form-label { font-size: 12px; color: var(--text3); margin-bottom: 5px; display: block; }
+.form-row input, .form-row select, .form-row textarea { width: 100%; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 32px; color: var(--text3); font-size: 13px; }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+@media (max-width: 900px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .sop-grid { grid-template-columns: repeat(2, 1fr); }
+  .coach-row { flex-wrap: wrap; }
+}
+@media (max-width: 600px) {
+  .stats-row { grid-template-columns: 1fr; }
+  .sop-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-main">練一下</div>
+    <div class="logo-sub">健身房管理系統</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">主頁</div>
+    <div class="nav-item active" onclick="nav('dashboard')" id="nav-dashboard"><span class="nav-icon">◈</span>總覽</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">SOP 作業流程</div>
+    <div class="nav-item" onclick="nav('sop-checkin')" id="nav-sop-checkin"><span class="nav-icon">→</span>進場 &amp; 加值</div>
+    <div class="nav-item" onclick="nav('sop-member')" id="nav-sop-member"><span class="nav-icon">◎</span>補辦 &amp; 黑名單</div>
+    <div class="nav-item" onclick="nav('sop-coach')" id="nav-sop-coach"><span class="nav-icon">★</span>教練課相關</div>
+    <div class="nav-item" onclick="nav('sop-misc')" id="nav-sop-misc"><span class="nav-icon">⊞</span>其餘項目</div>
+    <div class="nav-item" onclick="nav('sop-rules')" id="nav-sop-rules"><span class="nav-icon">⚠</span>場內勸導</div>
+    <div class="nav-item" onclick="nav('sop-equip')" id="nav-sop-equip"><span class="nav-icon">◇</span>器材空槓重量</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">課程管理</div>
+    <div class="nav-item" onclick="nav('trial')" id="nav-trial"><span class="nav-icon">✦</span>體驗課程清單</div>
+    <div class="nav-item" onclick="nav('coaching')" id="nav-coaching"><span class="nav-icon">▲</span>教練課學員</div>
+    <div class="nav-item" onclick="nav('dropout')" id="nav-dropout"><span class="nav-icon">◁</span>不續課記錄</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">財務</div>
+    <div class="nav-item" onclick="nav('expense')" id="nav-expense"><span class="nav-icon">¥</span>各項支出</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">工具</div>
+    <div class="nav-item" onclick="nav('todo')" id="nav-todo"><span class="nav-icon">✓</span>代辦事項</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div class="page-title">總覽</div>
+    <div class="page-sub">今日概況一覽</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val" id="d-trial">177</div><div class="stat-label">體驗紀錄總數</div><div class="stat-sub">含已購課</div></div>
+    <div class="stat"><div class="stat-val" id="d-active">57</div><div class="stat-label">在課學員</div><div class="stat-sub">上課清單</div></div>
+    <div class="stat"><div class="stat-val" id="d-balance">17,923</div><div class="stat-label">現金結餘 (NT$)</div><div class="stat-sub">3月底</div></div>
+    <div class="stat"><div class="stat-val" id="d-todo">0</div><div class="stat-label">未完成代辦</div><div class="stat-sub">高優先優先處理</div></div>
+  </div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;">
+    <div class="card">
+      <div class="card-title">本月支出摘要（3月）</div>
+      <div id="d-expense-summary"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">高優先代辦</div>
+      <div id="d-high-todo"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">教練體驗人數統計</div>
+    <div id="d-coach-stats"></div>
+  </div>
+</div>
+
+<!-- SOP: 進場&加值 -->
+<div class="page" id="page-sop-checkin">
+  <div class="page-header"><div class="page-title">SOP：進場 &amp; 加值流程</div></div>
+  <div class="sop-grid" id="sop-checkin-grid"></div>
+</div>
+
+<!-- SOP: 補辦&黑名單 -->
+<div class="page" id="page-sop-member">
+  <div class="page-header"><div class="page-title">SOP：補辦會員 &amp; 黑名單</div></div>
+  <div class="sop-grid" id="sop-member-grid"></div>
+</div>
+
+<!-- SOP: 教練課 -->
+<div class="page" id="page-sop-coach">
+  <div class="page-header"><div class="page-title">SOP：教練課相關</div></div>
+  <div class="sop-grid" id="sop-coach-grid"></div>
+</div>
+
+<!-- SOP: 其餘 -->
+<div class="page" id="page-sop-misc">
+  <div class="page-header"><div class="page-title">SOP：其餘項目</div></div>
+  <div class="sop-grid" id="sop-misc-grid"></div>
+</div>
+
+<!-- SOP: 場內勸導 -->
+<div class="page" id="page-sop-rules">
+  <div class="page-header"><div class="page-title">SOP：場內勸導</div></div>
+  <div class="sop-grid" id="sop-rules-grid"></div>
+</div>
+
+<!-- SOP: 器材 -->
+<div class="page" id="page-sop-equip">
+  <div class="page-header"><div class="page-title">器材空槓重量</div></div>
+  <div class="sop-grid" id="sop-equip-grid"></div>
+</div>
+
+<!-- TRIAL -->
+<div class="page" id="page-trial">
+  <div class="page-header">
+    <div class="page-title">體驗課程清單</div>
+    <div class="page-sub">體驗預約及記錄管理</div>
+  </div>
+  <div class="toolbar">
+    <input type="text" id="trial-search" placeholder="搜尋姓名、卡號、教練..." style="width:220px" oninput="renderTrial()">
+    <select id="trial-coach-filter" onchange="renderTrial()">
+      <option value="">全部教練</option>
+      <option>Carter</option><option>John</option><option>Kevin</option><option>Crispy</option><option>Wii</option>
+    </select>
+    <select id="trial-buy-filter" onchange="renderTrial()">
+      <option value="">是否購課</option>
+      <option value="是">已購課</option>
+      <option value="否">未購課</option>
+    </select>
+    <button class="btn btn-accent" onclick="openTrialModal()">+ 新增體驗</button>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th>體驗日期</th><th>時間</th><th>卡號</th><th>姓名</th><th>教練</th><th>BR</th>
+        <th>購課</th><th>預約方式</th><th>聯絡電話</th><th>備註</th><th></th>
+      </tr></thead>
+      <tbody id="trial-tbody"></tbody>
+    </table>
+  </div>
+  <div id="trial-pager" style="padding:12px;font-size:12px;color:var(--text3);"></div>
+</div>
+
+<!-- COACHING -->
+<div class="page" id="page-coaching">
+  <div class="page-header"><div class="page-title">教練課學員（在課中）</div></div>
+  <div class="toolbar">
+    <input type="text" id="coach-search" placeholder="搜尋姓名、卡號..." style="width:220px" oninput="renderCoaching()">
+    <select id="coach-filter" onchange="renderCoaching()">
+      <option value="">全部教練</option>
+      <option>Carter</option><option>John</option><option>Kevin</option><option>Crispy</option><option>Wii</option>
+    </select>
+    <button class="btn btn-accent" onclick="openCoachModal()">+ 新增學員</button>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>卡號</th><th>姓名</th><th>教練</th><th>第一期繳費</th><th>第二期繳費</th><th>第三期繳費</th><th>備註</th><th></th></tr></thead>
+      <tbody id="coaching-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- DROPOUT -->
+<div class="page" id="page-dropout">
+  <div class="page-header"><div class="page-title">不續課 &amp; 約課沒上</div></div>
+  <div class="toolbar">
+    <input type="text" id="dropout-search" placeholder="搜尋姓名、卡號..." style="width:220px" oninput="renderDropout()">
+    <select id="dropout-coach" onchange="renderDropout()">
+      <option value="">全部教練</option>
+      <option>Carter</option><option>John</option><option>Kevin</option><option>Crispy</option><option>Wii</option><option>Maddie</option><option>Alan</option>
+    </select>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>卡號</th><th>姓名</th><th>教練</th><th>第一期</th><th>第二期</th><th>備註</th></tr></thead>
+      <tbody id="dropout-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- EXPENSE -->
+<div class="page" id="page-expense">
+  <div class="page-header"><div class="page-title">各項支出（現金區）</div></div>
+  <div class="tab-bar" id="expense-tabs"></div>
+  <div id="expense-content"></div>
+</div>
+
+<!-- TODO -->
+<div class="page" id="page-todo">
+  <div class="page-header"><div class="page-title">代辦事項</div></div>
+  <div class="toolbar">
+    <input type="text" id="todo-input" placeholder="新增事項..." style="flex:1;min-width:200px">
+    <select id="todo-pri">
+      <option value="high">🔴 高優先</option>
+      <option value="mid" selected>🟡 中優先</option>
+      <option value="low">🟢 低優先</option>
+    </select>
+    <select id="todo-who">
+      <option>值班教練</option><option>管理員</option><option>清潔人員</option><option>維修人員</option>
+    </select>
+    <button class="btn btn-accent" onclick="addTodo()">新增</button>
+  </div>
+  <div class="filter-bar">
+    <span class="filter-chip active" onclick="filterTodo('all',this)">全部</span>
+    <span class="filter-chip" onclick="filterTodo('high',this)">高優先</span>
+    <span class="filter-chip" onclick="filterTodo('pending',this)">待完成</span>
+    <span class="filter-chip" onclick="filterTodo('done',this)">已完成</span>
+  </div>
+  <div id="todo-list"></div>
+</div>
+
+</div><!-- end .main -->
+
+<!-- MODAL: 新增體驗 -->
+<div class="modal-overlay" id="modal-trial">
+  <div class="modal">
+    <div class="modal-title">新增體驗記錄</div>
+    <div class="form-row"><label class="form-label">體驗日期</label><input type="date" id="t-date"></div>
+    <div class="form-row"><label class="form-label">時間</label><input type="text" id="t-time" placeholder="例：14:00"></div>
+    <div class="form-row"><label class="form-label">卡號</label><input type="text" id="t-card"></div>
+    <div class="form-row"><label class="form-label">姓名</label><input type="text" id="t-name"></div>
+    <div class="form-row"><label class="form-label">教練</label>
+      <select id="t-coach"><option>Carter</option><option>John</option><option>Kevin</option><option>Crispy</option><option>Wii</option></select>
+    </div>
+    <div class="form-row"><label class="form-label">BR（介紹人）</label><input type="text" id="t-br"></div>
+    <div class="form-row"><label class="form-label">是否購課</label>
+      <select id="t-buy"><option value="">未決定</option><option value="是">是</option><option value="否">否</option></select>
+    </div>
+    <div class="form-row"><label class="form-label">預約方式</label>
+      <select id="t-method"><option>文德line</option><option>現場</option><option>直接跟教練約</option><option>FB</option></select>
+    </div>
+    <div class="form-row"><label class="form-label">聯絡電話</label><input type="text" id="t-phone"></div>
+    <div class="form-row"><label class="form-label">備註</label><textarea id="t-note" style="height:60px"></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+      <button class="btn" onclick="closeModal('modal-trial')">取消</button>
+      <button class="btn btn-accent" onclick="saveTrial()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: 新增學員 -->
+<div class="modal-overlay" id="modal-coach">
+  <div class="modal">
+    <div class="modal-title">新增在課學員</div>
+    <div class="form-row"><label class="form-label">卡號</label><input type="text" id="c-card"></div>
+    <div class="form-row"><label class="form-label">姓名</label><input type="text" id="c-name"></div>
+    <div class="form-row"><label class="form-label">教練</label>
+      <select id="c-coach"><option>Carter</option><option>John</option><option>Kevin</option><option>Crispy</option><option>Wii</option></select>
+    </div>
+    <div class="form-row"><label class="form-label">第一期繳費日</label><input type="text" id="c-p1"></div>
+    <div class="form-row"><label class="form-label">第二期繳費日</label><input type="text" id="c-p2"></div>
+    <div class="form-row"><label class="form-label">第三期繳費日</label><input type="text" id="c-p3"></div>
+    <div class="form-row"><label class="form-label">備註</label><textarea id="c-note" style="height:60px"></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+      <button class="btn" onclick="closeModal('modal-coach')">取消</button>
+      <button class="btn btn-accent" onclick="saveCoach()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPENSE MODAL -->
+<div class="modal-overlay" id="modal-expense">
+  <div class="modal">
+    <div class="modal-title">新增支出項目</div>
+    <div class="form-row"><label class="form-label">日期</label><input type="date" id="e-date"></div>
+    <div class="form-row"><label class="form-label">項目</label><input type="text" id="e-item"></div>
+    <div class="form-row"><label class="form-label">存入</label><input type="number" id="e-in" placeholder="0"></div>
+    <div class="form-row"><label class="form-label">支出</label><input type="number" id="e-out" placeholder="0"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+      <button class="btn" onclick="closeModal('modal-expense')">取消</button>
+      <button class="btn btn-accent" onclick="saveExpense()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========= DATA =========
+
+const sops = {
+  checkin: [
+    {
+      title: '辦會員', badge: '辦卡', badgeClass: 'badge-accent',
+      desc: '新會員辦卡流程',
+      steps: [
+        { text: '介紹收費方式：以分鐘計費，入場先辦會員卡，會員卡製卡費 $100，之後加值至卡內，入場分鐘計費（若特別詢問細項收費，再告知尖峰時段收費方式）' },
+        { text: '提供證件確認年齡滿 15 歲及填寫資料符合' },
+        { text: '確認會員卡卡號和 Excel 上的卡號一樣' },
+        { text: '先開發票，發票金額為開卡費 $100 + 儲值的金額\n成功店：記得要關掉發票機在加值！' },
+        { text: '加值機插入會員卡加值點數（儲值的金額）' },
+        { text: '紅單 + 發票 + 會員卡給會員，簡單介紹環境（告知更衣室、廁所、置物櫃、飲水機位置及三叉機入場動線）', note: '置物櫃不負保管責任，需自行帶大鎖上鎖，每日都須把東西帶回，就算上鎖也會剪鎖，若放隔日會直接將內部物品放置失物招領區。' }
+      ]
+    },
+    {
+      title: '單次入場 $200', badge: '單次', badgeClass: 'badge-blue',
+      desc: '非會員單次入場流程',
+      steps: [
+        { text: '不是練一下會員，可能不常來也沒有意願要辦會員。' },
+        { text: '告知收費方式：要先押 $300 元，出場退 $100 元。' },
+        { text: '給一張單次入場卡片（確認卡片餘額為 10）' },
+        { text: '出場退 $100 元時一併開發票 ($200) 給客人' },
+        { text: '最後將使用的單次入場卡片金額回歸 10 元' }
+      ]
+    },
+    {
+      title: '未帶卡入場', badge: '未帶卡', badgeClass: 'badge-orange',
+      desc: '會員忘記帶卡處理流程',
+      steps: [
+        { text: '是練一下會員，忘記帶卡來場館。' },
+        { text: '告知收費方式：先押 $100 元，出場會多收 $10 元手續費，從 $100 元扣，多退少補。' },
+        { text: '確認是否為會員，詢問會員的手機號碼或是身分證號，使用 Ryan 系統或「會員資料」確認會員卡號。' },
+        { text: '給一張未帶卡（確認卡片餘額為 10）' },
+        { text: '將查詢的會員卡號打在未開發票' },
+        { text: '出場結算：看進出場接收 → 姓名：未帶卡 → 消費金額\n結算金額 = 消費金額 + $10 元' },
+        { text: '不用開發票，在對應卡號位置輸入金額' },
+        { text: '最後將使用的未帶卡金額回歸 10 元' }
+      ]
+    },
+    {
+      title: '未滿15歲入場', badge: '限制', badgeClass: 'badge-red',
+      desc: '未成年會員處理',
+      steps: [
+        { text: '未滿 15 歲無法辦理會員。', note: '如要入場運動只能使用單次入場 ($200) 且須有家長或教練陪同' }
+      ]
+    },
+    {
+      title: '櫃台加值流程', badge: '加值', badgeClass: 'badge-teal',
+      desc: '各加值方式操作說明',
+      steps: [
+        { text: '加值機加值：插入會員卡 → 選擇加值金額 → 插入現金 → 確認加值成功' },
+        { text: '迪卡儂加值：依照迪卡儂合作流程操作' },
+        { text: '作廢發票：依照發票作廢程序處理' }
+      ]
+    },
+    {
+      title: '通關順暢注意事項', badge: '提醒', badgeClass: 'badge-accent',
+      desc: '維持櫃台順暢的注意事項',
+      steps: [
+        { text: '請保持櫃檯前方會員通關順暢，請隨時注意是否有會員等候，盡量避免會員等待時間過長。' },
+        { text: '如多位會員須辦會員卡影響到櫃台前方空位，可以把櫃台上方文宣板撤下，增加填寫空間，或請會員至會員休息座位區填寫。' },
+        { text: '多樣事情同時發生，可快速通關的先讓會員先行入場，再處理需花費較多時間的會員問題。' }
+      ]
+    }
+  ],
+  member: [
+    {
+      title: '補辦會員卡', badge: '補辦', badgeClass: 'badge-orange',
+      desc: '會員卡遺失補辦流程',
+      steps: [
+        { text: '會員卡遺失了，要直接重辦。' },
+        { text: '告知會員重辦須收製卡費 $100 元，且舊的卡片會作廢。' },
+        { text: '給會員填寫會員申請書，只需填寫姓名、身分證號，下方簽名即可。申請類別勾選補/換發會員卡，原因填遺失，不須證件核對。' },
+        { text: '用身分證號在「會員資料」查詢會員的舊卡卡號，並在舊卡的姓名後加上「(失)」，並在新卡的姓名後加上「（補）」' },
+        { text: '使用龍哥系統：歷史資料查詢 → 查詢歷史資料 → 日期時間起迄更改 2017/X/X 至現在 → 輸入舊卡卡號 → 確認查詢 → 查詢最後一次入場的剩餘金額' },
+        { text: '新卡給會員時，告知舊卡餘額為多少並已轉至新卡裡。' },
+        { text: '若會員舊卡裡金額為負的，將加值金額扣除欠款金額 = 剩餘金額加到新卡裡。' },
+        { text: '將舊卡設黑名單：龍哥系統 → 編輯黑名單資料 → 新增一筆 → 輸入卡號、姓名、工號：原因（例遺失）→ 確認旗標在要傳送黑名單的那筆資料（那筆會反藍）→ 傳送黑名單 → 確認黑名單有傳送成功', note: '補辦遇到舊卡負要先補正的狀況 → 直接從加值金額裡面扣掉舊卡負額 & 改 003 條碼金額' }
+      ]
+    },
+    {
+      title: '設定及解除黑名單', badge: '黑名單', badgeClass: 'badge-red',
+      desc: '黑名單設定及解除原因說明',
+      steps: [
+        { text: '【設黑名單原因】\n(1) 會員卡片遺失重辦新卡，卻又拿舊卡進場 → 告知舊卡作廢，若有兩張卡必須選擇一張使用，另一張一樣須作廢\n(2) 會員先前有欠款，當下沒有還款，員工先設黑名單\n(3) 會員違反場館規則' },
+        { text: '【解除黑名單】\n龍哥系統 → 旗標要解除黑名單的資料（那筆資料會反藍）→ 刪除黑名單 → 在旗標同筆資料 → 刪除資料' }
+      ]
+    },
+    {
+      title: '兩館黑名單及新增會員', badge: '兩館', badgeClass: 'badge-teal',
+      desc: '文德及成功兩館資料同步',
+      steps: [
+        { text: '【黑名單同步】兩館有黑名單需當下用 LINE 傳給另一館，兩邊會員資料 Excel 需在舊卡會員名字後 + "(失)"' },
+        { text: '【兩館當日新增會員】晚班閉店前，成功店需傳當日新增的會員資料給文德，由文德合併後回傳。' },
+        { text: '【有修改到會員資料】須立即用 LINE 通知，由文德的會員資料修改。' }
+      ]
+    }
+  ],
+  coach: [
+    {
+      title: '成功店詢問教練課', badge: '詢問', badgeClass: 'badge-accent',
+      desc: '成功店轉介教練課流程',
+      steps: [
+        { text: '您好，練一下教練課程是在文德館上課唷~' },
+        { text: '可加入文德 LINE 官方帳號告知您的訓練目標、身體狀況和可安排免費體驗課程時間' },
+        { text: '後續會有小編為您服務唷~' }
+      ]
+    },
+    {
+      title: '預約體驗課程', badge: '體驗', badgeClass: 'badge-blue',
+      desc: '教練課體驗預約流程',
+      steps: [
+        { text: '【現場詢問教練課】\n(1) 把含有教練課資訊的服務內容給會員看，並告知預約體驗需支付 $600\n(2) 上 Google 日曆查詢該時段教練是否空堂\n(3) 請會員加文德店 LINE，先用貼圖讓訊息跳出\n(4) 確定檢測日期後 LINE 選擇「預約體驗完成回覆」，告知檢測日期及時間\n(5) 將會員 LINE 上名字改成「日期 體驗 卡號 姓名 教練」' },
+        { text: '【LINE 上詢問教練課】\n(1) LINE 選擇「預約體驗課資料」回覆\n(2) 依照會員回覆的可預約日期及時間查詢教練是否空堂\n(3) 確定後通知日期及時間，並改 LINE 名字' },
+        { text: '確認好會員預約檢測時間後，至 Google 日曆將該時段改為「體驗 姓名」，顏色依照檢測教練選擇。' },
+        { text: '至練一下資料夾選擇「體驗及教練課程清單」，將資料填在「體驗」工作表。' }
+      ]
+    },
+    {
+      title: '購買教練課及扣課', badge: '購課', badgeClass: 'badge-green',
+      desc: '課程合約及扣課操作',
+      steps: [
+        { text: '填寫教練課程合約書，會員如需自留，可簽名後影印一份給會員\n會員填寫處：A 區會員資料、繳費處簽名、下方合約同意書處' },
+        { text: '注意事項：\n(a) 一期為 8 堂課\n(b) 課程期限以第一次上課日起算 3 個月\n(c) 每次繳費完都要請會員簽名（會員的存根聯不用帶來，以主約簽名為主即可）\n(d) 繳交第二/第三期費用再拿出同一份合約於購買課程第二/第三期欄位填寫' },
+        { text: '於【上課】頁籤登打購買資料，繳費完更新每期第一堂上課日期及每期期限' },
+        { text: '每期繳費需登打繳費日期' },
+        { text: '合約及課程表一起放置於所屬教練資料夾，拿標籤寫上學員名稱並貼於資料夾上' },
+        { text: '扣課：學生至櫃檯報到後，於 MOHOT 系統扣課（密碼 0000）' }
+      ]
+    },
+    {
+      title: '寫課程合約提醒事項', badge: '合約', badgeClass: 'badge-orange',
+      desc: '簽合約時需口頭告知事項',
+      steps: [
+        { text: '(1) 課程使用期限（因體育局規定合約上期限只能寫一個月，但公司開放給到三個月）' },
+        { text: '(2) 請假規定：合約上寫課前 24 小時，但通融到課前 12 小時，若緊急狀況要在課前 1 小時提出，要補證明文件，否則下次上課須繳場地使用費 $300 教練才會補課。' },
+        { text: '(3) 課程無法做展延期限，若沒有在期限內使用完畢則視同放棄課程且不得退費' },
+        { text: '(4) 上教練課進出場時間：可在課前三十分鐘進場，課後留下來運動或沖澡都不須分鐘計費，沒上教練課的時候進場需分鐘計費' },
+        { text: '(5) 預約課程：簽約後的第一堂可由櫃台幫忙預約，後續則由教練自行跟學生約' }
+      ]
+    },
+    {
+      title: '課程轉讓', badge: '轉讓', badgeClass: 'badge-teal',
+      desc: '課程轉讓流程',
+      steps: [
+        { text: '轉讓手續費 $100（key 每日其他欄位），1V2 轉讓手續費也是 $100' },
+        { text: '請雙方填寫轉讓同意書，課程期限從接受轉讓日開始至原始合約上寫的期限日' },
+        { text: '再請接受轉讓課程的會員填寫轉讓課程合約書，若接受轉讓非會員，要請他辦會員，並告知教練課程的事項' },
+        { text: '將「轉讓教練課程合約書」及「同意書」釘起來，夾在教練本子（合約書放第一張）' }
+      ]
+    },
+    {
+      title: '剩餘課程退費', badge: '退費', badgeClass: 'badge-red',
+      desc: '課程退費計算方式',
+      steps: [
+        { text: '繳費後（一個月內）已上過課，剩餘課程退費：\n剩餘堂數 × 單堂平均價，再扣除 20% 手續費後退款\n\n舉例：購買 8 堂共繳 $13,520（單堂 $1,690），剩餘 3 堂要退費\n3 × 1690 - (3 × 1690 × 20%) = 5070 - 1014 = $4,056', note: '可以建議會員使用轉讓方式將剩餘課程轉讓給家人朋友使用。' },
+        { text: '在課程合約書空白處填寫：日期、退費金額、處理人員、會員簽名' }
+      ]
+    },
+    {
+      title: '教練課程暫停', badge: '暫停', badgeClass: 'badge-orange',
+      desc: '特殊狀況教練課暫停辦理',
+      steps: [
+        { text: '須請會員事先提出證明，且暫停日期開始日為提供證明那天：\n(1) 出國逾超過一個月：須事先提供出發日機票及回程機票\n(2) 受傷或身體不適：須提供醫生證明\n(3) 懷孕及育嬰（未滿六個月的寶寶）：懷孕期間須提供媽媽手冊，即可暫停 10 個月。生產後提供寶寶手冊可繼續暫停最多 6 個月\n(4) 服兵役：須提供兵單' },
+        { text: '提供的證明須影印一份和教練合約釘在一起，須在合約正面空白處註明：XXX/XX/XX 收證明，暫停 XX 月，課程期限至 XXX/XX/XX，承辦人：' }
+      ]
+    },
+    {
+      title: 'MoHot 系統操作', badge: 'MoHot', badgeClass: 'badge-accent',
+      desc: 'MoHot 系統各項操作步驟',
+      steps: [
+        { text: '【(一) 第一次購買教練課 - 新增會員】\n1. 登入 MoHot 系統後，點選「會員」→ 新增 → 輸入會員資料後按新增\n2. 選擇新增的會員按編輯 → 更改會員編號（改成會員卡號）\n3. 會員管理 → 綁定會員卡 → 10 位數卡專用 → 把下方內容都輸入卡號 → 綁定卡片' },
+        { text: '【(二) 購課新增訂單 & 續課付款】\n1. 搜尋會員名字 → 選擇產品依照會員購買的堂數 & 付款方式（現金/轉帳直接選 PT，刷卡再選刷卡的）\n2. 訂單所屬教練選擇上課教練，經辦人選（店員）文德店，備註經辦人名字\n3. 新增後點選那筆資料後面的內容，付款狀態改成「已付款」，上課狀態改為「進行中」。如果是先繳下期費用，上課狀態改「準備」\n4. 下方訂單生效日期 & 訂單到期日為「課程期限」，第一堂上課日期 & 三個月後日期，更改後要按「更新日期」\n5. 訂單內容更改完後，按旁邊的「付款」，依照會員付款方式點選「現金、轉帳、刷卡」，轉帳需輸入「帳號後五碼」' },
+        { text: '【(三) 教練課預約 & 取消或更改上課時間】\n1. 點選左側選單「教練課」→「教練課」\n2. 選取所屬教練 → 選擇學員 → 選擇訂單（通常只會有一筆訂單可以選）→ 左側的堂數拖移到預約上課日期的時間\n3. 若遇到取消或更改上課時間要記得改' },
+        { text: '【(四) 上課扣課】\n1. 點選左側選單「教練課」→「教練課」\n2. 點選上課會員，上課學員確認 → 輸入密碼（0000）' }
+      ]
+    },
+    {
+      title: '舊版合約展延', badge: '展延', badgeClass: 'badge-blue',
+      desc: '課程展延費用及辦理方式',
+      steps: [
+        { text: '展延費用為 $100/堂，展延期限為契約屆至起單堂 10 天，須於課程期限到期後一個月內至櫃檯辦理展延手續，需剩餘課程全部展延無法部分展延。' },
+        { text: '展延費用不需開發票，key 在每日其他欄位即可。' },
+        { text: '辦理後於教練合約空白處寫：\n「剩餘 X 堂，收 XXX 元，展延後期限至 XXX/XX/XX，經辦人：XXX XX/XX（日期）」' },
+        { text: '【LINE 訊息提醒內容】\n您好~提醒您，您第 X 期教練課程使用期限至 XXX/XX/XX。您還剩 X 堂課未使用，若須辦理課程展延，須於課程期限截止日後一個月內（XXX/XX/XX）至櫃台繳費辦理展延手續費 $100 元/堂，展延期限為契約屆至起單堂 10 天，即可繼續使用課程唷~' }
+      ]
+    },
+    {
+      title: '體驗課程費用表', badge: '費用', badgeClass: 'badge-green',
+      desc: '體驗課程收費標準',
+      steps: [
+        { text: '體驗課程大約為 60 分鐘，包含檢測 + 體驗課程\n體驗第一次費用 $600、第二次費用 $900', note: '如之前已經體驗過且買過課，想要回來再體驗其他教練的可以用第一次體驗價 $600 收費/體驗二次一樣 $900。不再提供同一位教練體驗兩次，如需體驗第二次則要安排不同教練。' },
+        { text: '若還需要體驗課程或是教練課程體驗：\n單堂 $1,850（無宣傳）' }
+      ]
+    }
+  ],
+  misc: [
+    {
+      title: '三聯式發票', badge: '發票', badgeClass: 'badge-accent',
+      desc: '三聯式發票開立流程',
+      steps: [
+        { text: '會員需要三聯式發票報帳，三聯式發票在錢櫃旁的抽屜裡。' },
+        { text: '請會員手填自己的公司抬頭及統編號碼，品名：場地費' },
+        { text: '打開系統電腦的網頁（Chrome）有「我要開發票」的書籤，這個網頁會幫忙計算那些數字應該要怎麼填' },
+        { text: '銷售額 + 營業稅 = 總計金額（就是會員付的錢）\n總計金額 = 加值金額；應稅打勾\n下面百千萬部分是中文大寫數字（網頁上有）' }
+      ]
+    },
+    {
+      title: '自由教練場租', badge: '場租', badgeClass: 'badge-blue',
+      desc: '自由教練租借場地流程',
+      steps: [
+        { text: '自由教練場地租借為一堂 90 分鐘 $250，一定要在上課前支付。場內只要出現教學行為都須支付場租費用，如學生為家人或情侶，須出示相關證明。' },
+        { text: '1. 於上課前到櫃檯簽到付款，用會員卡換取自由教練證（若教練付費時離上課時間還久，請教練快上課時來付款，確保教練不超時）\n2. 上課時間為換證時間起算，結束時間為自由教練證歸還時間\n3. 課後繳款者，前兩次為勸導，三次後取消教練組租資格\n4. 超時以卡片扣取費用，卡片金額不足以現金支付\n   超時 1～10 分鐘：$200\n   超時 11 分鐘以上：$200（超時費）+ $250（場租一堂）\n5. 歸還教練證須再三確認沒有超時', note: '已經把監視器時間跟時鐘調到一樣了。統一看離櫃台最近的時鐘。' }
+      ]
+    },
+    {
+      title: '退費流程', badge: '退費', badgeClass: 'badge-red',
+      desc: '會員卡儲值退費規定',
+      steps: [
+        { text: '釐清會員退費原因（引導會員轉讓或使用完畢）\n告知卡片為買斷，無法退製卡費 $100，儲值金額退費依照下方規定' },
+        { text: '(a) 七天內加值未使用：\n1. 有發票：加值金額全額退費，並收回發票作廢（如是辦卡+加值的，收回發票後須開製卡費 $100 發票給會員，製卡費不能退）\n2. 沒有發票：加值金額扣除 5% 營業稅後退費' },
+        { text: '(b) 七天內加值已使用及加值日期在 7～30 日內（不用收回發票）：\n1. 龍哥系統查詢消費紀錄，確認最後加值金額在一個月內\n2. 查詢會員卡剩餘金額\n3. 餘額扣除 20% 違約金後退費' },
+        { text: '(c) 若最後加值超過一個月則無法退費' },
+        { text: '詢問會員卡片是否自留，後續若要使用還可使用。若不自留，櫃台幫作廢剪卡後設黑名單，會員資料名字後 + "(作廢)"。有退費需 key 在每日其他欄：「退+卡號」「金額」，退卡的點數要歸零' }
+      ]
+    },
+    {
+      title: '004加值機異常', badge: '異常', badgeClass: 'badge-orange',
+      desc: '加值點數沒存入且無發票的處理',
+      steps: [
+        { text: '跟會員確認剛剛加值多少錢，且查 004 都沒有會員的加值紀錄' },
+        { text: '查系統 004 目前的總金額為多少，請確認開加值機拿出錢之前沒有其他會員又去加值' },
+        { text: '將 004 加值機的錢全部拿出確認金額是否與系統查的金額不同（實際金額會比系統查的多，就是會員有加值卻沒有存進會員卡）' },
+        { text: '將多的錢直接退給會員' },
+        { text: '告知會員，會員卡如跟其他卡片或是手機放在一起容易會有被消磁的問題，導致加值出現問題' },
+        { text: '直接幫會員換一張新的會員卡，並幫轉移點數（不用收製卡工本費）' },
+        { text: '會員原始的卡片放在 914 桌上 & 訊息告知一下 914' }
+      ]
+    },
+    {
+      title: '卡扣場租或Inbody', badge: '扣費', badgeClass: 'badge-teal',
+      desc: '卡片扣費注意事項',
+      steps: [
+        { text: '都不需要開發票。', note: 'Inbody 若會員付現及要求，就需開發票。' }
+      ]
+    },
+    {
+      title: '販賣機卡錢', badge: '代墊', badgeClass: 'badge-blue',
+      desc: '販賣機台卡錢代墊處理',
+      steps: [
+        { text: '若遇到上述情形至檔案輸入代墊金額' },
+        { text: '卡哪台就拿取該台的代墊預備金給客人' },
+        { text: '解決不了的問題直接請示主管後可撥打機台客服', note: '檔案在桌面「可口可樂&乳清代墊金」，有兩個活頁簿。代墊預備金放在錢櫃。' }
+      ]
+    }
+  ],
+  rules: [
+    {
+      title: '重放、摔啞鈴勸導', badge: '勸導', badgeClass: 'badge-red',
+      desc: '重放或摔啞鈴的場內勸導方式',
+      steps: [
+        { text: '重放、摔啞鈴、啞鈴到草皮、木地板，一律都是閉眼睛戴耳塞打開五感，櫃檯感覺得到震動都須勸導。', note: '勸導：可直接拿軟墊給會員，請他們訓練時使用軟墊。' },
+        { text: '文德會員把啞鈴拿至木地板，啞鈴全程不下木地板都在軟墊上（OK）' },
+        { text: '文德會員把啞鈴拿至草坪上，但因需要換人又摔，即便有軟墊，從軟墊上拿啞鈴下來放置到無抗震的地板上一樣感覺得到震動（須勸導或請他們至啞鈴區訓練）' }
+      ]
+    },
+    {
+      title: '固定式器材勸導', badge: '勸導', badgeClass: 'badge-orange',
+      desc: '固定式器材錯誤使用勸導',
+      steps: [
+        { text: '固定式器材正確使用過程只有最後一下會有槓片接觸槓片的聲音，如果頻繁碰撞槓片，原則上都是使用錯誤，需勸導。' },
+        { text: '硬舉已經墊墊子還是震（基本上表示一定是 PR 或是硬摔），頻率高（可能還有 3 組以上），還是要勸導（再墊或是輕一點）' },
+        { text: '如果真的不知道可以摀住耳朵，看著監視器，如果還有震動感覺就是有震動。', note: '⚠️ 文德基本上重量不是在墊高的地墊上全都需要注意，VIP 正上方為住戶，也稍為需要注意。' }
+      ]
+    },
+    {
+      title: '聚餐或異常行徑勸導', badge: '勸導', badgeClass: 'badge-accent',
+      desc: '場內奇異行徑的判斷與處理',
+      steps: [
+        { text: '主要是要判斷是否為一般健身房不會見到的行徑，視情況可以先給一次機會（飲料杯除外），皆可婉轉勸導' },
+        { text: '以下為須勸導情況：\n1. 多次場內共食\n2. 隨手杯飲料帶入場內邊練邊喝\n3. 黑私教持續教學未勸導', note: '文德吃東西要在場外／成功要在櫃檯旁邊桌' },
+        { text: '以維持一般健身房該有的場內維護狀況為主，以防會員屢次發生，造成櫃台或守規矩會員/教練的困擾，防止未來不好維護場館品質。' }
+      ]
+    }
+  ],
+  equip: [
+    {
+      title: '臀推機', badge: '空槓', badgeClass: 'badge-accent',
+      desc: '空槓重量參考',
+      steps: [{ text: '空槓是 7 公斤' }]
+    },
+    {
+      title: 'Viking Press 維京槓訓練架', badge: '空槓', badgeClass: 'badge-accent',
+      desc: '空槓重量參考',
+      steps: [{ text: '空槓是 21 公斤' }]
+    },
+    {
+      title: 'Rogue T-Bar 划船機', badge: '器材', badgeClass: 'badge-blue',
+      desc: '器材使用注意',
+      steps: [{ text: '使用時請確認配件齊全並正確安裝後再使用' }]
+    }
+  ]
+};
+
+const trialData = [
+  { date:'114/1/1', time:'20:00', card:'211103', name:'蔣家瑜', coach:'Carter', br:'', buy:'是', method:'文德line', phone:'921839277', note:'已付款，已填寫諮詢表' },
+  { date:'114/1/2', time:'13:00', card:'211048', name:'張洋', coach:'John', br:'', buy:'是', method:'直接跟教練約', phone:'937072663', note:'已付款，未填寫諮詢表' },
+  { date:'114/1/2', time:'15:00', card:'114101', name:'蕭承昕', coach:'Kevin', br:'', buy:'是', method:'文德line', phone:'976285516', note:'已付款，已填寫諮詢表' },
+  { date:'114/1/2', time:'20:00', card:'', name:'林聖翔', coach:'John', br:'', buy:'', method:'文德line', phone:'919267199', note:'已付款，已填寫諮詢表' },
+  { date:'114/1/4', time:'19:00', card:'', name:'黃麗蓉', coach:'John', br:'', buy:'', method:'現場', phone:'921238981', note:'未付款，未填寫諮詢表' },
+  { date:'2025/1/8', time:'20:00', card:'110667', name:'鄧瑞琦', coach:'Kevin', br:'', buy:'', method:'文德line', phone:'932183662', note:'已付款，已填寫諮詢表' },
+  { date:'2025/1/23', time:'14:00', card:'', name:'張小姐', coach:'John', br:'是', buy:'是', method:'直接跟教練約', phone:'', note:'已付款，已填寫諮詢表' },
+  { date:'2025/1/23', time:'18:00', card:'', name:'楊直諺', coach:'Kevin', br:'', buy:'', method:'現場', phone:'', note:'未付款，未填寫諮詢表' },
+  { date:'2025/2/2', time:'14:00', card:'211240', name:'蔡欣融', coach:'Crispy', br:'是', buy:'', method:'文德line', phone:'989147062', note:'未付款，未填寫諮詢表' },
+  { date:'114/2/1', time:'19:00', card:'', name:'富榮光', coach:'John', br:'', buy:'', method:'文德line', phone:'987784398', note:'已付款，未填寫諮詢表' },
+  { date:'114/2/2', time:'19:00', card:'', name:'王恭瑩/邱錫銘', coach:'Crispy', br:'', buy:'', method:'文德line', phone:'922187896', note:'已付款，已填寫諮詢表 1V2' },
+  { date:'2025/2/6', time:'10:30', card:'', name:'陳上慈', coach:'Kevin', br:'', buy:'', method:'文德line', phone:'', note:'已付款，已填寫諮詢表' },
+  { date:'2025/2/6', time:'20:00', card:'', name:'李宗穎', coach:'Crispy', br:'', buy:'', method:'直接跟教練約', phone:'', note:'未付款，未填寫諮詢表' },
+  { date:'114/2/11', time:'21:00', card:'209803', name:'胡宏愈', coach:'Kevin', br:'', buy:'是', method:'文德line', phone:'970257575', note:'已付款，已填寫諮詢表' },
+];
+
+const coachingData = [
+  { card:'200411', name:'許馨方', coach:'Wii', p1:'109/07/17', p2:'', p3:'', note:'課程無期限，老闆親戚' },
+  { card:'201117', name:'易序波', coach:'Wii', p1:'110/3/3', p2:'110/12/29', p3:'', note:'術後休養：第2期還剩6堂課未使用，課程期限已延長至111/7/16' },
+  { card:'111131', name:'章少懷', coach:'Wii', p1:'112/3/18', p2:'112/', p3:'112/7/24', note:'已固定約周六10:00' },
+  { card:'202240', name:'黃舜芳/李曜光', coach:'John', p1:'114/6/3', p2:'114/12/1', p3:'', note:'第一期原期限114/11/23延展至114/11/30' },
+  { card:'203696', name:'夏晨愷', coach:'Carter', p1:'114/10/3', p2:'114/11/24', p3:'115/3/12', note:'有事通知媽媽-夏麗敏' },
+  { card:'204326', name:'林月華', coach:'Crispy', p1:'114/3/12', p2:'', p3:'', note:'114/3/12 已直接付現買一張合約$33360' },
+  { card:'200884', name:'張品妍', coach:'Wii', p1:'110/1/06', p2:'110/4/21', p3:'', note:'剩兩堂課程' },
+  { card:'105763', name:'張秉浩', coach:'Carter', p1:'115/1/18', p2:'115/3/18', p3:'', note:'統編:96797223，抬頭:良易投資有限公司' },
+  { card:'204853', name:'王俊傑', coach:'John', p1:'113/12/2', p2:'114/3/12', p3:'114/5/27', note:'' },
+  { card:'205503', name:'謝琪欣', coach:'Carter', p1:'113/9/26', p2:'114/4/29', p3:'115/3/5', note:'' },
+  { card:'205226', name:'張雅媃', coach:'Carter', p1:'114/11/16', p2:'', p3:'', note:'' },
+  { card:'103331', name:'夏千惠', coach:'Crispy', p1:'112/6/4', p2:'112/8/14', p3:'112/11/6', note:'' },
+  { card:'205148', name:'賴美英', coach:'Carter', p1:'114/3/15', p2:'', p3:'', note:'' },
+];
+
+const dropoutData = [
+  { card:'200136', name:'黃筱娟', nick:'小娟', coach:'Wii', p1:'109/07/02', p2:'取消上課', note:'還在考慮是否購買第二期，已退480' },
+  { card:'200024', name:'蘇筱筑', nick:'', coach:'Maddie', p1:'109/07/06', p2:'取消上課', note:'只上到第8堂' },
+  { card:'200327', name:'黃雅菁', nick:'', coach:'Wii', p1:'109/07/11', p2:'取消上課', note:'固定約六16:00，第二期課程取消' },
+  { card:'200256', name:'蔡恩頎', nick:'Angie', coach:'Wii', p1:'109/07/04', p2:'109/09/04', note:'上到9/15第10堂，剩6堂轉讓給蔡恩寧' },
+  { card:'200073', name:'歐冠呈', nick:'', coach:'Wii', p1:'', p2:'', note:'合約已上完' },
+  { card:'200220', name:'闕逢選', nick:'Jason', coach:'Wii', p1:'', p2:'', note:'合約已上完' },
+  { card:'200697', name:'劉恩亨', nick:'', coach:'Wii', p1:'109/08/14', p2:'', note:'合約已上完' },
+  { card:'200976', name:'鍾昀', nick:'', coach:'Wii', p1:'109/09/17', p2:'', note:'合約已上完' },
+  { card:'200822', name:'陳漢陞', nick:'Hank', coach:'Wii', p1:'109/08/27', p2:'', note:'約固定二、四21:00' },
+  { card:'200632', name:'曾韻榮', nick:'', coach:'Wii', p1:'109/08/28', p2:'', note:'已固定約週五21:00，第一期結束要休息一陣子' },
+];
+
+const expenseData = {
+  '1月': {
+    prev: 33011,
+    rows: [
+      { date:'2026-01-05', item:'補金+管理費+老闆補', in:36168, out:26760 },
+      { date:'2026-01-06', item:'清運費', in:0, out:16000 },
+      { date:'2026-01-12', item:'衛生紙*5', in:0, out:1525 },
+      { date:'2026-01-13', item:'DUSKIN', in:0, out:2080 },
+      { date:'2026-01-15', item:'櫃台內鐵架', in:0, out:1432 },
+      { date:'2026-01-20', item:'水質檢測', in:0, out:1000 },
+      { date:'2026-01-21', item:'伊萊克斯', in:0, out:3900 },
+      { date:'2026-01-22', item:'尾牙', in:0, out:296 },
+      { date:'2026-01-27', item:'DUSKIN', in:0, out:1240 },
+      { date:'2026-01-28', item:'史泰博備品', in:0, out:3574 },
+      { date:'2026-01-29', item:'尾牙', in:0, out:1389 },
+    ]
+  },
+  '2月': {
+    prev: 9983,
+    rows: [
+      { date:'2026-02-04', item:'空調風扇關稅', in:0, out:282 },
+      { date:'2026-02-04', item:'尾牙', in:0, out:153 },
+      { date:'2026-02-07', item:'Duskin換墊子', in:0, out:2080 },
+      { date:'2026-02-10', item:'衛生棉+電池+除塵補充包', in:0, out:949 },
+      { date:'2026-02-18', item:'補金', in:20064, out:0 },
+      { date:'2026-02-21', item:'珊迪兌換U幣', in:0, out:200 },
+      { date:'2026-02-22', item:'補金+管理費+換櫃台開關', in:31000, out:29560 },
+      { date:'2026-02-22', item:'卡特魚油', in:890, out:0 },
+      { date:'2026-02-24', item:'Duskin換墊子', in:0, out:1240 },
+    ]
+  },
+  '3月': {
+    prev: 27473,
+    rows: [
+      { date:'2026-03-02', item:'補金+管理費', in:62000, out:61916 },
+      { date:'2026-03-04', item:'飲水機更換零件', in:0, out:1200 },
+      { date:'2026-03-06', item:'蓮蓬頭', in:0, out:756 },
+      { date:'2026-03-10', item:'duskin', in:0, out:2080 },
+      { date:'2026-03-10', item:'加值機運費+五金', in:0, out:311 },
+      { date:'2026-03-11', item:'傳真手續費', in:0, out:15 },
+      { date:'2026-03-12', item:'珊迪兌換青春動滋券', in:0, out:500 },
+      { date:'2026-03-17', item:'衛生紙', in:0, out:1196 },
+      { date:'2026-03-18', item:'衛生紙', in:0, out:1550 },
+      { date:'2026-03-24', item:'duskin+網路線', in:0, out:1429 },
+      { date:'2026-03-26', item:'吸塵器替換頭', in:0, out:597 },
+    ]
+  },
+  '4月': { prev: 17923, rows: [] },
+  '5月': { prev: 0, rows: [] },
+  '6月': { prev: 0, rows: [] },
+};
+
+let todos = [
+  { id:1, title:'跟進跑步機維修狀況', pri:'high', who:'管理員', done:false, date:'3/31' },
+  { id:2, title:'更新教練課程合約書範本', pri:'mid', who:'管理員', done:false, date:'4/01' },
+  { id:3, title:'採購消毒用品補充', pri:'mid', who:'值班教練', done:false, date:'4/02' },
+];
+let todoFilter = 'all';
+let nextTodoId = 10;
+let curExpenseMonth = '3月';
+
+// ========= NAV =========
+function nav(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add('active');
+
+  const renders = {
+    dashboard: renderDashboard,
+    trial: renderTrial,
+    coaching: renderCoaching,
+    dropout: renderDropout,
+    expense: () => renderExpense('3月'),
+    todo: renderTodos,
+    'sop-checkin': () => renderSopPage('sop-checkin-grid', 'checkin'),
+    'sop-member': () => renderSopPage('sop-member-grid', 'member'),
+    'sop-coach': () => renderSopPage('sop-coach-grid', 'coach'),
+    'sop-misc': () => renderSopPage('sop-misc-grid', 'misc'),
+    'sop-rules': () => renderSopPage('sop-rules-grid', 'rules'),
+    'sop-equip': () => renderSopPage('sop-equip-grid', 'equip'),
+  };
+  if (renders[id]) renders[id]();
+}
+
+// ========= DASHBOARD =========
+function renderDashboard() {
+  document.getElementById('d-todo').textContent = todos.filter(t => !t.done).length;
+
+  // expense summary
+  const m = expenseData['3月'];
+  let bal = m.prev;
+  let totalIn = 0, totalOut = 0;
+  m.rows.forEach(r => { totalIn += r.in; totalOut += r.out; bal += r.in - r.out; });
+  document.getElementById('d-expense-summary').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+      <div class="month-stat"><div class="month-stat-label">存入</div><div class="month-stat-val" style="color:var(--green)">+${totalIn.toLocaleString()}</div></div>
+      <div class="month-stat"><div class="month-stat-label">支出</div><div class="month-stat-val" style="color:var(--red)">-${totalOut.toLocaleString()}</div></div>
+      <div class="month-stat"><div class="month-stat-label">結餘</div><div class="month-stat-val" style="color:var(--accent)">${bal.toLocaleString()}</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--text3);">最近支出：${m.rows.slice(-3).map(r=>`${r.item} (-$${r.out.toLocaleString()})`).join('、')}</div>
+  `;
+
+  // high todos
+  const highs = todos.filter(t => t.pri === 'high' && !t.done);
+  document.getElementById('d-high-todo').innerHTML = highs.length
+    ? highs.map(t => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text);">${t.title} <span style="font-size:11px;color:var(--text3);">— ${t.who}</span></div>`).join('')
+    : '<div class="empty">✓ 無高優先待辦</div>';
+
+  // coach stats
+  const coachCount = {};
+  trialData.forEach(t => { coachCount[t.coach] = (coachCount[t.coach]||0)+1; });
+  const bought = {};
+  trialData.forEach(t => { if(t.buy==='是') bought[t.coach] = (bought[t.coach]||0)+1; });
+  const coaches = ['Carter','John','Kevin','Crispy','Wii'];
+  document.getElementById('d-coach-stats').innerHTML = `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">` +
+    coaches.map(c => `<div class="coach-card">
+      <div class="coach-name">${c}</div>
+      <div class="coach-stats">
+        <div class="coach-stat"><span>${coachCount[c]||0}</span>體驗人數</div>
+        <div class="coach-stat"><span style="color:var(--green)">${bought[c]||0}</span>已購課</div>
+      </div>
+    </div>`).join('') + `</div>`;
+}
+
+// ========= SOP =========
+function renderSopPage(gridId, key) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = sops[key].map((s, i) => `
+    <div class="sop-card" onclick="showSopDetail('${key}',${i})">
+      <span class="badge ${s.badgeClass}">${s.badge}</span>
+      <h3>${s.title}</h3>
+      <p>${s.desc}</p>
+      <div class="sop-arrow">${s.steps.length} 個步驟 →</div>
+    </div>`).join('');
+}
+
+let sopDetailTarget = null;
+function showSopDetail(key, idx) {
+  const sop = sops[key][idx];
+  const pageId = 'page-sop-' + key;
+  const page = document.getElementById(pageId);
+  const grid = page.querySelector('.sop-grid');
+  let detail = page.querySelector('.sop-detail');
+  if (!detail) {
+    detail = document.createElement('div');
+    detail.className = 'sop-detail';
+    page.appendChild(detail);
+  }
+  grid.classList.add('hide');
+  detail.classList.add('show');
+  detail.innerHTML = `
+    <button class="back-link" onclick="backSop('${key}')">← 返回列表</button>
+    <div class="card">
+      <div style="margin-bottom:14px;">
+        <span class="badge ${sop.badgeClass}">${sop.badge}</span>
+        <div style="font-size:17px;font-weight:700;margin:8px 0 4px;color:var(--text);">${sop.title}</div>
+        <div style="font-size:13px;color:var(--text3);">${sop.desc}</div>
+      </div>
+      <ul class="step-list">
+        ${sop.steps.map((s,i) => `
+          <li class="step-item">
+            <div class="step-num">${i+1}</div>
+            <div class="step-body">
+              <div class="step-text">${s.text}</div>
+              ${s.note ? `<div class="step-note">${s.note}</div>` : ''}
+            </div>
+          </li>`).join('')}
+      </ul>
+    </div>`;
+}
+function backSop(key) {
+  const pageId = 'page-sop-' + key;
+  const page = document.getElementById(pageId);
+  page.querySelector('.sop-grid').classList.remove('hide');
+  const detail = page.querySelector('.sop-detail');
+  if (detail) detail.classList.remove('show');
+}
+
+// ========= TRIAL =========
+let trialPage = 0;
+const PAGE_SIZE = 20;
+function renderTrial() {
+  const search = document.getElementById('trial-search').value.toLowerCase();
+  const coachF = document.getElementById('trial-coach-filter').value;
+  const buyF = document.getElementById('trial-buy-filter').value;
+  let data = trialData.filter(r => {
+    const match = (r.name+r.card+r.coach+r.note).toLowerCase().includes(search);
+    const cMatch = !coachF || r.coach === coachF;
+    const bMatch = !buyF || (buyF==='是' ? r.buy==='是' : r.buy!=='是');
+    return match && cMatch && bMatch;
+  });
+  const start = trialPage * PAGE_SIZE;
+  const slice = data.slice(start, start + PAGE_SIZE);
+  document.getElementById('trial-tbody').innerHTML = slice.map((r, i) => `
+    <tr>
+      <td>${r.date}</td><td>${r.time}</td><td>${r.card}</td><td>${r.name}</td>
+      <td><span class="badge badge-accent">${r.coach}</span></td>
+      <td>${r.br ? '<span class="badge badge-teal">介紹</span>' : ''}</td>
+      <td>${r.buy === '是' ? '<span class="badge badge-green">已購課</span>' : '<span style="color:var(--text3);font-size:12px;">—</span>'}</td>
+      <td>${r.method}</td><td>${r.phone}</td>
+      <td style="max-width:200px;white-space:normal;font-size:12px;color:var(--text2);">${r.note}</td>
+      <td><button class="btn btn-danger" style="height:28px;padding:0 8px;font-size:11px;" onclick="deleteTrialRow(${trialData.indexOf(r)})">刪除</button></td>
+    </tr>`).join('');
+  document.getElementById('trial-pager').textContent = `顯示 ${start+1}–${Math.min(start+PAGE_SIZE, data.length)} 筆，共 ${data.length} 筆`;
+}
+function deleteTrialRow(i) {
+  if (confirm('確認刪除此體驗記錄？')) { trialData.splice(i,1); renderTrial(); }
+}
+function openTrialModal() {
+  document.getElementById('modal-trial').classList.add('show');
+  document.getElementById('t-date').value = new Date().toISOString().split('T')[0];
+}
+function saveTrial() {
+  const rec = {
+    date: document.getElementById('t-date').value,
+    time: document.getElementById('t-time').value,
+    card: document.getElementById('t-card').value,
+    name: document.getElementById('t-name').value,
+    coach: document.getElementById('t-coach').value,
+    br: document.getElementById('t-br').value,
+    buy: document.getElementById('t-buy').value,
+    method: document.getElementById('t-method').value,
+    phone: document.getElementById('t-phone').value,
+    note: document.getElementById('t-note').value,
+  };
+  if (!rec.name) { alert('請填寫姓名'); return; }
+  trialData.unshift(rec);
+  closeModal('modal-trial');
+  renderTrial();
+}
+
+// ========= COACHING =========
+function renderCoaching() {
+  const search = document.getElementById('coach-search').value.toLowerCase();
+  const cf = document.getElementById('coach-filter').value;
+  const data = coachingData.filter(r => {
+    return (r.name+r.card).toLowerCase().includes(search) && (!cf || r.coach===cf);
+  });
+  document.getElementById('coaching-tbody').innerHTML = data.map((r,i) => `
+    <tr>
+      <td>${r.card}</td><td>${r.name}</td>
+      <td><span class="badge badge-accent">${r.coach}</span></td>
+      <td>${r.p1}</td><td>${r.p2||'—'}</td><td>${r.p3||'—'}</td>
+      <td style="max-width:220px;white-space:normal;font-size:12px;color:var(--text2);">${r.note||''}</td>
+      <td><button class="btn btn-danger" style="height:28px;padding:0 8px;font-size:11px;" onclick="deleteCoachRow(${coachingData.indexOf(r)})">刪除</button></td>
+    </tr>`).join('');
+}
+function deleteCoachRow(i) {
+  if(confirm('確認刪除？')) { coachingData.splice(i,1); renderCoaching(); }
+}
+function openCoachModal() { document.getElementById('modal-coach').classList.add('show'); }
+function saveCoach() {
+  const rec = {
+    card: document.getElementById('c-card').value,
+    name: document.getElementById('c-name').value,
+    coach: document.getElementById('c-coach').value,
+    p1: document.getElementById('c-p1').value,
+    p2: document.getElementById('c-p2').value,
+    p3: document.getElementById('c-p3').value,
+    note: document.getElementById('c-note').value,
+  };
+  if (!rec.name) { alert('請填寫姓名'); return; }
+  coachingData.push(rec);
+  closeModal('modal-coach');
+  renderCoaching();
+}
+
+// ========= DROPOUT =========
+function renderDropout() {
+  const search = document.getElementById('dropout-search').value.toLowerCase();
+  const cf = document.getElementById('dropout-coach').value;
+  const data = dropoutData.filter(r =>
+    (r.name+r.card).toLowerCase().includes(search) && (!cf || r.coach===cf)
+  );
+  document.getElementById('dropout-tbody').innerHTML = data.map(r => `
+    <tr>
+      <td>${r.card}</td><td>${r.name}${r.nick?' ('+r.nick+')':''}</td>
+      <td><span class="badge badge-accent">${r.coach}</span></td>
+      <td>${r.p1||'—'}</td><td>${r.p2||'—'}</td>
+      <td style="max-width:250px;white-space:normal;font-size:12px;color:var(--text2);">${r.note}</td>
+    </tr>`).join('');
+}
+
+// ========= EXPENSE =========
+function renderExpense(month) {
+  curExpenseMonth = month;
+  const tabs = document.getElementById('expense-tabs');
+  tabs.innerHTML = Object.keys(expenseData).map(m =>
+    `<div class="tab ${m===month?'active':''}" onclick="renderExpense('${m}')">${m}</div>`
+  ).join('');
+
+  const m = expenseData[month];
+  let bal = m.prev;
+  const rows = m.rows.map(r => {
+    bal += (r.in||0) - (r.out||0);
+    return { ...r, bal };
+  });
+  const totalIn = m.rows.reduce((s,r) => s+(r.in||0), 0);
+  const totalOut = m.rows.reduce((s,r) => s+(r.out||0), 0);
+
+  document.getElementById('expense-content').innerHTML = `
+    <div class="month-summary">
+      <div class="month-stat"><div class="month-stat-label">上月結餘</div><div class="month-stat-val" style="color:var(--text)">${m.prev.toLocaleString()}</div></div>
+      <div class="month-stat"><div class="month-stat-label">本月存入</div><div class="month-stat-val" style="color:var(--green)">+${totalIn.toLocaleString()}</div></div>
+      <div class="month-stat"><div class="month-stat-label">本月支出</div><div class="month-stat-val" style="color:var(--red)">-${totalOut.toLocaleString()}</div></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-accent" onclick="openExpenseModal()">+ 新增項目</button>
+      <div style="font-size:13px;color:var(--text2);margin-left:auto;">目前結餘：<strong style="color:var(--accent);font-size:15px;">${rows.length>0 ? rows[rows.length-1].bal.toLocaleString() : m.prev.toLocaleString()}</strong> 元</div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>日期</th><th>項目</th><th>存入</th><th>支出</th><th>結餘</th><th></th></tr></thead>
+        <tbody>
+          ${rows.map((r,i) => `<tr>
+            <td>${r.date}</td><td>${r.item}</td>
+            <td style="color:${r.in?'var(--green)':'var(--text3)'};">${r.in?'+'+r.in.toLocaleString():'—'}</td>
+            <td style="color:${r.out?'var(--red)':'var(--text3)'};">${r.out?'-'+r.out.toLocaleString():'—'}</td>
+            <td style="font-weight:600;">${r.bal.toLocaleString()}</td>
+            <td><button class="btn btn-danger" style="height:26px;padding:0 8px;font-size:11px;" onclick="deleteExpenseRow('${month}',${i})">刪除</button></td>
+          </tr>`).join('')}
+          ${rows.length===0 ? '<tr><td colspan="6" class="empty">尚無資料</td></tr>' : ''}
+        </tbody>
+      </table>
+    </div>`;
+}
+function deleteExpenseRow(month, i) {
+  if(confirm('確認刪除？')) { expenseData[month].rows.splice(i,1); renderExpense(month); }
+}
+function openExpenseModal() {
+  document.getElementById('modal-expense').classList.add('show');
+  document.getElementById('e-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('e-in').value = '';
+  document.getElementById('e-out').value = '';
+  document.getElementById('e-item').value = '';
+}
+function saveExpense() {
+  const rec = {
+    date: document.getElementById('e-date').value,
+    item: document.getElementById('e-item').value,
+    in: parseInt(document.getElementById('e-in').value)||0,
+    out: parseInt(document.getElementById('e-out').value)||0,
+  };
+  if(!rec.item) { alert('請填寫項目'); return; }
+  expenseData[curExpenseMonth].rows.push(rec);
+  expenseData[curExpenseMonth].rows.sort((a,b) => a.date.localeCompare(b.date));
+  closeModal('modal-expense');
+  renderExpense(curExpenseMonth);
+}
+
+// ========= TODO =========
+function addTodo() {
+  const title = document.getElementById('todo-input').value.trim();
+  if (!title) return;
+  todos.unshift({ id: nextTodoId++, title, pri: document.getElementById('todo-pri').value, who: document.getElementById('todo-who').value, done: false, date: new Date().toLocaleDateString('zh-TW').replace(/\//g, '/') });
+  document.getElementById('todo-input').value = '';
+  renderTodos();
+  renderDashboard();
+}
+function toggleTodo(id) { const t = todos.find(t=>t.id===id); if(t) { t.done=!t.done; renderTodos(); } }
+function deleteTodo(id) { todos = todos.filter(t=>t.id!==id); renderTodos(); }
+function filterTodo(f, el) {
+  todoFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderTodos();
+}
+function renderTodos() {
+  const priLabel = { high:'高優先', mid:'中優先', low:'低優先' };
+  const priBadge = { high:'badge-red', mid:'badge-orange', low:'badge-green' };
+  let data = todos;
+  if (todoFilter==='high') data = todos.filter(t=>t.pri==='high');
+  else if (todoFilter==='pending') data = todos.filter(t=>!t.done);
+  else if (todoFilter==='done') data = todos.filter(t=>t.done);
+  document.getElementById('todo-list').innerHTML = data.map(t => `
+    <div class="todo-item ${t.done?'done':''}">
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${t.id})" style="margin-top:3px;">
+      <div class="todo-content">
+        <div class="todo-title">${t.title}</div>
+        <div class="todo-meta">
+          <span class="badge ${priBadge[t.pri]}">${priLabel[t.pri]}</span>
+          &nbsp;${t.who} · ${t.date}
+        </div>
+      </div>
+      <button class="todo-del" onclick="deleteTodo(${t.id})">✕</button>
+    </div>`).join('') || '<div class="empty">無符合事項</div>';
+  document.getElementById('d-todo').textContent = todos.filter(t=>!t.done).length;
+}
+
+// ========= MODAL =========
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+});
+
+// INIT
+renderDashboard();
+</script>
+</body>
+</html>
